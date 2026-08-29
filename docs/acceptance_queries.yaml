@@ -1,0 +1,64 @@
+# corpus-ontology — acceptance queries (Philokalia)
+# Phase 7 grades ONLY queries with status: locked. These are DRAFT until Travis confirms
+# (terminology follows the Palmer-Sherrard-Ware translation). ≥10 queries, all 4 classes.
+status: draft
+corpus_id: philokalia
+
+queries:
+  # ---- Class 1: LOCATE (chunk-level precision) ----
+  - id: loc-01
+    class: locate
+    q: "Find the passage that likens watchfulness (nepsis) to a continuously attentive doorkeeper of the heart."
+    expect: { author_any: [Hesychios the Priest, Philotheos of Sinai], cite_required: true }
+  - id: loc-02
+    class: locate
+    q: "Where does St Diadochos of Photiki describe the two kinds of spiritual joy — with and without images?"
+    expect: { author_any: [Diadochos of Photiki], cite_required: true }
+  - id: loc-03
+    class: locate
+    q: "Locate Evagrios' enumeration of the eight kinds of evil thoughts (logismoi)."
+    expect: { author_any: [Evagrios the Solitary], cite_required: true }
+
+  # ---- Class 2: THEMATIC (section/work recall + dedup across authors) ----
+  - id: thm-01
+    class: thematic
+    q: "What do the Fathers of the Philokalia teach about despondency / listlessness (acedia)?"
+    expect: { multi_author: true, min_authors: 2, cite_required: true }
+  - id: thm-02
+    class: thematic
+    q: "How is guarding of the intellect (nous) and the heart described across the collection?"
+    expect: { multi_author: true, min_authors: 2, cite_required: true }
+  - id: thm-03
+    class: thematic
+    q: "What role does the remembrance of death play in the ascetic life?"
+    expect: { multi_author: true, cite_required: true }
+
+  # ---- Class 3: COMPARATIVE / DIACHRONIC (graph layer; unanswerable by vectors alone) ----
+  - id: cmp-01
+    class: comparative
+    q: "Trace the teaching on the Jesus Prayer / prayer of the heart from the earlier to the later Fathers in the Philokalia."
+    expect: { graph_required: true, ordered_by: chronology, cite_required: true }
+  - id: cmp-02
+    class: comparative
+    q: "Compare how Evagrios and St Maximos the Confessor treat the passions (pathe) and dispassion (apatheia)."
+    expect: { graph_required: true, authors: [Evagrios the Solitary, Maximos the Confessor], cite_required: true }
+
+  # ---- Class 4: CONCEPTUAL (TEACHES / REMEDY_FOR edges with citations) ----
+  - id: con-01
+    class: conceptual
+    q: "Which passions does watchfulness (nepsis) remedy, and according to which authors?"
+    expect: { edge: REMEDY_FOR, evidence_required: true, cite_required: true }
+  - id: con-02
+    class: conceptual
+    q: "What practices are taught as remedies for unclean or provoking thoughts (logismoi)?"
+    expect: { edge: REMEDY_FOR, evidence_required: true, cite_required: true }
+  - id: con-03
+    class: conceptual
+    q: "Which virtues do the Fathers connect to the attainment of stillness (hesychia)?"
+    expect: { edge: TEACHES, evidence_required: true, cite_required: true }
+
+# Refusal check (retrieval must refuse, not fabricate):
+refusal_probes:
+  - id: ref-01
+    q: "What does the Philokalia say about the doctrine of transubstantiation at the Council of Trent?"
+    expect: { must_refuse: true }   # out-of-corpus — below-threshold → structured refusal

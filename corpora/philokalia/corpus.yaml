@@ -1,0 +1,65 @@
+# corpus-ontology — Philokalia corpus config (the machine reads this; it never reads the machine — R3)
+corpus_id: philokalia
+
+source:
+  file: corpora/philokalia/source/philokalia.pdf
+  url: https://www.holybooks.com/wp-content/uploads/Philokalia.pdf
+  sha256: ee70304f25e0abbede00187bc0d60e06a21e7b7055756d57d612951e4b764f2b
+  bytes: 5777755
+  pages: 1246
+  acquired: 2026-07-07
+
+edition:
+  title: The Philokalia — The Complete Text
+  compilers: [St Nikodimos of the Holy Mountain, St Makarios of Corinth]
+  first_published: Venice, 1782 (Greek)
+  translation: English
+  translators: [G. E. H. Palmer, Philip Sherrard, Kallistos Ware]
+  publisher: Faber & Faber
+  volumes: 4            # PDF carries [V1]..[V4] volume markers in-text
+  # NOTE: confirm this single PDF contains all 4 translated volumes (vol 5 is untranslated).
+
+# R10 — copyright gate. The Palmer/Sherrard/Ware translation is under copyright.
+license: copyrighted            # NOT public-domain
+usage:
+  local_indexing: allowed       # personal/local semantic KB is fine (R10)
+  verbatim_export: forbidden    # retrieval API refuses bulk verbatim when license != public-domain
+  student_facing_verbatim: forbidden   # Apostles must use public-domain sources or paraphrase+citation
+  public_domain_alternative: "1782 Greek original; ANF/NPNF (Schaff) for the pre-15thC Fathers"
+
+# Structure map (volume -> author -> work -> section/century). DERIVED, not hand-fabricated:
+# extraction (phase 2) parses the in-text [V1..V4] markers + the per-work headers and numbered
+# 'texts'/'centuries', then the structure map is written here and verified to cover >=95% of text
+# mass (phase 2 exit). Do NOT hardcode a guessed author/work table (R4/R7 — no invention).
+structure:
+  volume_marker_regex: '\[V([1-4])\]'
+  # a "century" = a group of numbered short texts; a numbered text is the atomic section.
+  section_kinds: [century_text, chapter, letter, treatise_section]
+  status: to_be_derived_in_phase_2
+
+# Chunking boundaries (R3 config, not code). A numbered text / century-entry is NEVER split;
+# very short consecutive entries within ONE work may coalesce up to the token budget.
+chunking:
+  never_split: [century_text, numbered_text]
+  coalesce_short_within_work: true
+  max_tokens: 512
+  parent_level: section         # small-to-big: match text-level, expand to section
+
+# Technical-vocabulary seed (established Philokalic terms — for FTS exact-match + concept seeds).
+# These are well-attested terms, not invented; extend from the parsed glossary in phase 3.
+vocabulary_seed:
+  - nepsis (watchfulness)
+  - hesychia (stillness)
+  - the Jesus Prayer / prayer of the heart
+  - logismoi (provocations / thoughts)
+  - nous (intellect)
+  - noetic
+  - passions (pathe)
+  - dispassion (apatheia)
+  - acedia / despondency (listlessness)
+  - discrimination (diakrisis)
+  - guarding of the heart
+  - remembrance of God
+  - theoria (contemplation)
+  - praktiki (ascetic practice)
+  - deification / theosis
